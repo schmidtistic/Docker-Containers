@@ -1,0 +1,31 @@
+services:
+  gpu-api:
+    image: python:3.12-slim
+    container_name: gpu-api
+    restart: unless-stopped
+    command: ["python3", "/gpu_api.py"]
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES}
+      NVIDIA_DRIVER_CAPABILITIES: utility
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    volumes:
+      - ${APPDATA_ROOT}/gpu-api/gpu_api.py:/gpu_api.py:ro
+
+    networks:
+      - SchmidtHouse
+
+networks:
+  SchmidtHouse:
+    external: true
