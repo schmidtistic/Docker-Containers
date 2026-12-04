@@ -1,0 +1,32 @@
+# HDMI dropout logger for the Shield -> Denon -> AWOL chain.
+# Logs: ${APPDATA_ROOT}/hdmi-logger/logs  (events-*.log is the one to read first)
+# First start: approve "Allow network debugging?" on the Shield (tick Always allow).
+services:
+  hdmi-logger:
+    image: alpine:3.20
+    container_name: hdmi-logger
+    restart: unless-stopped
+    command: ["sh", "-c", "apk add --no-cache python3 android-tools tzdata >/dev/null && exec python3 -u /logger.py"]
+
+    environment:
+      TZ: ${TZ}
+      DENON_IP: 192.168.1.93
+      SHIELD_IP: 192.168.1.162
+      DENON_POLL_SECONDS: "3"
+      KEEP_DAYS: "30"
+
+    volumes:
+      - ./logger.py:/logger.py:ro
+      - ${APPDATA_ROOT}/hdmi-logger/logs:/logs
+      # adb key, so the Shield only asks for approval once
+      - ${APPDATA_ROOT}/hdmi-logger/android:/root/.android
+
+    networks:
+      - SchmidtHouse
+
+    labels:
+      - "net.unraid.docker.icon=https://raw.githubusercontent.com/selfhst/icons/main/png/nvidia.png"
+
+networks:
+  SchmidtHouse:
+    external: true
