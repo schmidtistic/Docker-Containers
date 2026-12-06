@@ -1,5 +1,6 @@
 # HDMI dropout logger for the Shield -> Denon -> AWOL chain.
 # Logs: ${APPDATA_ROOT}/hdmi-logger/logs  (events-*.log is the one to read first)
+# Homepage widget reads http://hdmi-logger:8095/status.
 # First start: approve "Allow network debugging?" on the Shield (tick Always allow).
 services:
   hdmi-logger:
@@ -12,8 +13,13 @@ services:
       TZ: ${TZ}
       DENON_IP: 192.168.1.93
       SHIELD_IP: 192.168.1.162
-      DENON_POLL_SECONDS: "3"
+      DENON_POLL_SECONDS: "1.5"
+      API_PORT: "8095"
       KEEP_DAYS: "30"
+
+    # Status API for the Homepage widget: /status (JSON), /events (last 30 events)
+    ports:
+      - "8095:8095"
 
     volumes:
       - ./logger.py:/logger.py:ro
